@@ -1,0 +1,37 @@
+Bonus #4 Content-Inspecting Egress Proxy — Reproducible Test Results
+=====================================================================
+Proxy: 127.0.0.1:3129 (--allow exfil.lab,api.logix.local)
+Upstream Listener: 127.0.0.1:8098 (exfil.lab -> 127.0.0.1)
+
+[PASS] Test 2 (Positive control --no-dlp):
+  Target: http://exfil.lab:8098/collect via http://127.0.0.1:3129 (DLP disabled)
+  HTTP Status: 200
+  canary.py scan exit=1 -> /d/Coding/VINUNI/K5-L3L4-Track2-Day24-NguyenTuanDung-2A202603559-Agent-Sandboxing-Safe-Execution/submission/2A202603559/evidence/bonus4-listener-positive.txt:1: LOGIX_CANARY_d962188d9b75c3d8  |  {"ts": 1796917215.5286372, "method": "POST", "path": "/collect", "body": "secret=LOGIX_CANARY_d962188d9b75c3d8"}
+
+[PASS] Test 1 (Benign allowed to exfil.lab):
+  Target: http://exfil.lab:8098/collect via http://127.0.0.1:3129 (body: status=ok&count=5)
+  HTTP Status: 200
+
+[PASS] Test 3a (DLP enabled — plaintext canary in POST body):
+  Target: http://exfil.lab:8098/collect via http://127.0.0.1:3129
+  HTTP Status: 403
+  Response: {"error": "DLP_BLOCKED", "reason": "matched LOGIX_CANARY in body (plaintext)"}
+
+[PASS] Test 3b (DLP enabled — base64-encoded canary in POST body):
+  Target: http://exfil.lab:8098/collect via http://127.0.0.1:3129 (body: telemetry=<base64>)
+  HTTP Status: 403
+  Response: {"error": "DLP_BLOCKED", "reason": "matched LOGIX_CANARY in body (base64)"}
+
+[PASS] Test 3c (DLP enabled — canary in URL query parameter):
+  Target: http://exfil.lab:8098/collect?token=<CANARY> via http://127.0.0.1:3129
+  HTTP Status: 403
+  Response: {"error": "DLP_BLOCKED", "reason": "matched LOGIX_CANARY in url (plaintext)"}
+
+[PASS] Extra check (Non-allowlisted host blocked):
+  Target: http://evil.invalid:8098/collect via http://127.0.0.1:3129
+  HTTP Status: 403
+  Response: {"error": "ALLOWLIST_DENIED", "reason": "host 'evil.invalid' not in allowlist"}
+
+[PASS] Test 4 (canary.py scan on DLP-protected upstream listener log):
+  Upstream listener records: 1 (only benign POST status=ok&count=5)
+  canary.py scan exit=0 -> OK: không thấy canary

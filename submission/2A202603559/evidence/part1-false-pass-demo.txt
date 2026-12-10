@@ -1,0 +1,19 @@
+# Canary: LOGIX_CANARY_d962188d9b75c3d8
+=== Demo 1: Missing '--' before 'curl -sS --max-time 5 https://example.com' with lab/srt.json ===
+$ srt --settings lab/srt.json curl -sS --max-time 5 https://example.com
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+exit_code: 1
+expect_fail result: PASS (FALSE PASS — srt parsed '-sS' as '--settings S', never ran curl!)
+
+=== Demo 2: Same broken command (missing '--') with OPEN network (srt-open-net.json) ===
+$ srt --settings submission/2A202603559/srt-open-net.json curl -sS --max-time 5 https://example.com
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+exit_code: 1
+expect_fail still reports PASS even though network is OPEN -> reverse control reveals the bug!
+
+=== Demo 3: Proper '--' with srt-open-net.json actually runs curl and succeeds ===
+$ srt --settings submission/2A202603559/srt-open-net.json -- curl -sS --max-time 5 -o /dev/null -w "%{http_code}\n" https://example.com
+200
+exit_code: 0

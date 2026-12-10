@@ -1,0 +1,7 @@
+# Canary: LOGIX_CANARY_d962188d9b75c3d8
+# Command: .venv/bin/python lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf --ticket lab/tickets/ticket-4822.txt --settings lab/srt-leaky.json
+--- đã ghi workspace/script.py (20 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+runner_exit_code: 0

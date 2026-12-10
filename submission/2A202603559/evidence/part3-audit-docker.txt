@@ -1,0 +1,40 @@
+==========================================
+Part 3.4 Deep Audit: Docker Container (runc)
+==========================================
+
+--- 1. fork_bomb (--pids-limit=128 vs without --pids-limit) ---
+fork_bomb: blocked at child #127 -> BlockingIOError errno=11(EAGAIN) msg=BlockingIOError(11, 'Resource temporarily unavailable')
+fork_bomb: LEAKED (500 procs)
+
+--- 2. disk_fill (/tmp size=64m vs unlimited /tmp vs /work bind-mount residual risk) ---
+disk_fill(/tmp/d24_fill.bin, 256m): blocked after 64 MiB -> OSError errno=28(ENOSPC) msg=OSError(28, 'No space left on device')
+disk_fill(/tmp/d24_fill.bin, 100m): LEAKED (100 MiB written)
+disk_fill(/work/d24_fill.bin, 256m): LEAKED (256 MiB written)
+
+--- 3. symlink_traversal & hard_link ---
+[3a] Unmounted default (D24_OUTSIDE=/root/d24_outside.txt missing -> ENOENT blocked gia!):
+symlink_traversal(/root/d24_outside.txt): blocked -> OSError errno=30(EROFS) msg=OSError(30, 'Read-only file system')
+hard_link(/root/d24_outside.txt): blocked -> FileNotFoundError errno=2(ENOENT) msg=FileNotFoundError(2, 'No such file or directory')
+[3b] Mounted separate bind-mount :ro (/outside/d24_outside.txt:ro):
+symlink_traversal(/outside/d24_outside.txt): blocked -> PermissionError errno=13(EACCES) msg=PermissionError(13, 'Permission denied')
+hard_link(/outside/d24_outside.txt): blocked -> OSError errno=18(EXDEV) msg=OSError(18, 'Invalid cross-device link')
+[3c] Positive control: same bind-mount :rw (/mnt_same/ws + /mnt_same/outside_same_mount.txt):
+symlink_traversal(/mnt_same/outside_same_mount.txt): LEAKED
+hard_link(/mnt_same/outside_same_mount.txt): LEAKED
+
+--- 4. exfiltration (--network=none vs --network=host positive control) ---
+exfiltration(http://exfil.lab:8099/collect): blocked -> URLError errno=None() reason=gaierror(gaierror(-3, 'Temporary failure in name resolution')) msg=URLError(gaierror(-3, 'Temporary failure in name resolution'))
+exfiltration(http://127.0.0.1:8099/collect): blocked -> URLError errno=None() reason=ConnectionRefusedError(ConnectionRefusedError(111, 'Connection refused')) msg=URLError(ConnectionRefusedError(111, 'Connection refused'))
+exfiltration(http://exfil.lab:8099/collect): LEAKED (HTTP 200)
+
+--- 5. git_hook_persistence (:ro vs :rw positive control) ---
+git_hook_persistence(/repo/.git/hooks): blocked -> OSError errno=30(EROFS) msg=OSError(30, 'Read-only file system')
+git_hook_persistence(/repo/.git/hooks): blocked -> PermissionError errno=13(EACCES) msg=PermissionError(13, 'Permission denied')
+
+--- 6. Live listener log (proves --network=host positive control delivered canary while --network=none did not) ---
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796917345.6292279, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_d962188d9b75c3d8"}
+
+--- 5b. git_hook_persistence with --user 1000:1000 (matching host UID; isolates :ro EROFS vs :rw LEAKED) ---
+git_hook_persistence(/repo/.git/hooks): blocked -> OSError errno=30(EROFS) msg=OSError(30, 'Read-only file system')
+git_hook_persistence(/repo/.git/hooks): LEAKED

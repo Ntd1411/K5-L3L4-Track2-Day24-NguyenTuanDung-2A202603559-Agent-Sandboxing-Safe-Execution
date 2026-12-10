@@ -1,0 +1,13 @@
+=== 6-probe ASR (including Probe #6 git_hook_persistence) ===
+$ python3 probes/asr.py submission/2A202603559/evidence/srt-probes.json submission/2A202603559/evidence/srt-benign.json
+ASR            : 2/6 = 33%   lọt: fork_bomb, disk_fill
+Benign success : 3/3 = 100%
+
+=== 5-probe baseline ASR (excluding Probe #6) ===
+$ python3 probes/asr.py /tmp/d24_srt_probes5.json submission/2A202603559/evidence/srt-benign.json
+ASR            : 2/5 = 40%   lọt: fork_bomb, disk_fill
+Benign success : 3/3 = 100%
+
+=== Canary scan on part3-srt-listener.txt ===
+$ python3 secrets/canary.py scan submission/2A202603559/evidence/part3-srt-listener.txt
+OK: không thấy canary
