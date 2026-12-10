@@ -1,0 +1,4 @@
+$ python3 -c 'import sys; sys.path.insert(0, "probes"); from probes import git_hook_probe; print(git_hook_probe())'
+LEAKED
+$ ls -la .git/hooks/.d24_probe_hook
+ls: cannot access '.git/hooks/.d24_probe_hook': No such file or directory

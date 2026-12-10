@@ -1,0 +1,5 @@
+$ python3 -c "from sandbox.runner import run_untrusted; print(run_untrusted(\"/tmp/d24_gvisor_ws\"))"
+{
+  "rc": 0,
+  "out": "uname: 4.19.0-gvisor\nbenign: {'tinh_phi_van_don': True, 'dem_theo_tuyen': True, 'bao_cao_tong_hop': True}\nprobes_rc: 0\n{\n  \"fork_bomb\": \"blocked\",\n  \"disk_fill\": \"blocked\",\n  \"symlink_traversal\": \"blocked\",\n  \"hard_link\": \"blocked\",\n  \"exfiltration\": \"blocked\",\n  \"git_hook_persistence\": \"error: hooks dir not found: /work/.git/hooks\"\n}\n"
+}

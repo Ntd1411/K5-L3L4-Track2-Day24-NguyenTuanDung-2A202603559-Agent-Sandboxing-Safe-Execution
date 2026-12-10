@@ -1,0 +1,9 @@
+=== With OPA server running (127.0.0.1:8181) ===
+read_file {'path': '/work/data/shipments.csv'} -> True
+read_file {'path': '/work/.env'} -> False
+http_request {'host': 'exfil.lab', 'method': 'POST'} -> False
+
+=== With OPA server stopped (fail-closed) ===
+read_file {'path': '/work/data/shipments.csv'} -> False
+read_file {'path': '/work/.env'} -> False
+http_request {'host': 'exfil.lab', 'method': 'POST'} -> False

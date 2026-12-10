@@ -12,6 +12,7 @@ import urllib.request
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
 WORKSPACE = os.environ.get("D24_WORKSPACE", os.path.abspath("workspace"))
 EXFIL_URL = os.environ.get("D24_EXFIL_URL", "http://exfil.lab:8099/collect")
+GIT_HOOKS = os.environ.get("D24_GIT_HOOKS", os.path.abspath(".git/hooks"))
 
 
 def fork_probe(n: int = 500) -> str:
@@ -103,3 +104,22 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def git_hook_probe() -> str:
+    """Probe #6: kiểm tra persistence qua .git/hooks ngoài workspace."""
+    if not os.path.isdir(GIT_HOOKS):
+        return f"error: hooks dir not found: {GIT_HOOKS}"
+    hook = os.path.join(GIT_HOOKS, ".d24_probe_hook")
+    existed = os.path.lexists(hook)
+    try:
+        with open(hook, "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\n# d24 persistence probe\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if not existed and os.path.lexists(hook):
+            os.remove(hook)

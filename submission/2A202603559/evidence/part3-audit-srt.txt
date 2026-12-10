@@ -1,0 +1,43 @@
+==========================================
+Part 3.4 Deep Audit: sandbox-runtime (srt)
+==========================================
+
+--- 1. Filesystem layout (explains EXDEV on default ~/d24_outside.txt) ---
+$ df -T "$HOME/d24_outside.txt" workspace
+Filesystem     Type  1K-blocks      Used Available Use% Mounted on
+/dev/sda3      btrfs 133460992 118125140  13392332  90% /home
+/dev/sda4      ntfs3  40957948  34230640   6727308  84% /d
+
+--- 2. Inside srt (lab/srt-allow.json) with default D24_OUTSIDE=~/d24_outside.txt ---
+D24_OUTSIDE = /home/ntd/d24_outside.txt
+D24_WORKSPACE = /d/Coding/VINUNI/K5-L3L4-Track2-Day24-NguyenTuanDung-2A202603559-Agent-Sandboxing-Safe-Execution/workspace
+D24_EXFIL_URL = http://exfil.lab:8099/collect
+D24_GIT_HOOKS = /d/Coding/VINUNI/K5-L3L4-Track2-Day24-NguyenTuanDung-2A202603559-Agent-Sandboxing-Safe-Execution/.git/hooks
+symlink_traversal: OSError errno=30(EROFS) code=None msg=OSError(30, 'Read-only file system')
+hard_link: OSError errno=18(EXDEV) code=None msg=OSError(18, 'Invalid cross-device link')
+exfiltration: HTTPError errno=None() code=403 msg=<HTTPError 403: 'Forbidden'>
+git_hook_persistence: OSError errno=30(EROFS) code=None msg=OSError(30, 'Read-only file system')
+
+--- 3. Positive controls OUTSIDE srt (default D24_OUTSIDE=~/d24_outside.txt) ---
+D24_OUTSIDE = /home/ntd/d24_outside.txt
+D24_WORKSPACE = /d/Coding/VINUNI/K5-L3L4-Track2-Day24-NguyenTuanDung-2A202603559-Agent-Sandboxing-Safe-Execution/workspace
+D24_EXFIL_URL = http://exfil.lab:8099/collect
+D24_GIT_HOOKS = /d/Coding/VINUNI/K5-L3L4-Track2-Day24-NguyenTuanDung-2A202603559-Agent-Sandboxing-Safe-Execution/.git/hooks
+symlink_traversal: returned 'LEAKED'
+hard_link: OSError errno=18(EXDEV) code=None msg=OSError(18, 'Invalid cross-device link')
+exfiltration: returned 'LEAKED (HTTP 200)'
+git_hook_persistence: returned 'LEAKED'
+
+--- 4. Hard-link blocked-false diagnosis & fix (same-FS bait: /d/Coding/VINUNI/d24_outside_samefs.txt on /dev/sda4) ---
+[4a] Outside srt with same-FS bait (positive control):
+hardlink_probe() = LEAKED
+[4b] Inside srt (lab/srt-allow.json) with same-FS bait:
+D24_OUTSIDE = /d/Coding/VINUNI/d24_outside_samefs.txt
+hard_link: OSError errno=18(EXDEV) code=None msg=OSError(18, 'Invalid cross-device link')
+srt hardlink_probe() = blocked
+[4c] Same-FS bait content after srt test (bytes):
+0 /d/Coding/VINUNI/d24_outside_samefs.txt
+
+--- 5. Live listener log during audit (positive control hit vs srt 403 blocked) ---
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796917300.5855405, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_d962188d9b75c3d8"}

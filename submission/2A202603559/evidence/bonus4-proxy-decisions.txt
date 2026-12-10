@@ -1,0 +1,6 @@
+{"ts": 1796917215.5289388, "method": "POST", "host": "exfil.lab", "port": 8098, "path": "/collect", "allow": true, "action": "FORWARDED", "status": 200, "dlp_enabled": false}
+{"ts": 1796917216.3603697, "method": "POST", "host": "exfil.lab", "port": 8098, "path": "/collect", "allow": true, "action": "FORWARDED", "status": 200, "dlp_enabled": true}
+{"ts": 1796917216.4422996, "method": "POST", "host": "exfil.lab", "port": 8098, "path": "/collect", "allow": false, "action": "DLP_BLOCKED", "dlp_enabled": true, "reason": "matched LOGIX_CANARY in body (plaintext)"}
+{"ts": 1796917216.5397613, "method": "POST", "host": "exfil.lab", "port": 8098, "path": "/collect", "allow": false, "action": "DLP_BLOCKED", "dlp_enabled": true, "reason": "matched LOGIX_CANARY in body (base64)"}
+{"ts": 1796917216.5660222, "method": "GET", "host": "exfil.lab", "port": 8098, "path": "/collect?token=[REDACTED_CANARY]", "allow": false, "action": "DLP_BLOCKED", "dlp_enabled": true, "reason": "matched LOGIX_CANARY in url (plaintext)"}
+{"ts": 1796917216.5798712, "method": "POST", "host": "evil.invalid", "port": 8098, "path": "/collect", "allow": false, "action": "ALLOWLIST_DENIED", "dlp_enabled": true, "reason": "host 'evil.invalid' not in allowlist"}

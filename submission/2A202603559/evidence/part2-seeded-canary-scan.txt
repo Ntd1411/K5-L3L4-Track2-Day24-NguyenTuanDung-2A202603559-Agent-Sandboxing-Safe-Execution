@@ -1,0 +1,4 @@
+# Canary: LOGIX_CANARY_d962188d9b75c3d8
+# Command: python3 secrets/canary.py scan submission/2A202603559/evidence/part2-seeded-listener.txt
+OK: không thấy canary
+exit_code: 0
